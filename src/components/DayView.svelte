@@ -25,8 +25,8 @@
   $: isSa = wochentag === 'Sa';
   $: isSo = wochentag === 'So';
 
-  function emptyShift(): Shift {
-    return { beginn: '', ende: '', arbeitsort: '', pause: DEFAULT_PAUSE };
+  function emptyShift(pause: number = DEFAULT_PAUSE): Shift {
+    return { beginn: '', ende: '', arbeitsort: '', pause };
   }
 
   // Form state — reset whenever date changes
@@ -71,7 +71,7 @@
   }
 
   function addShift() {
-    shifts = [...shifts, emptyShift()];
+    shifts = [...shifts, emptyShift(0)];
     mark();
   }
 

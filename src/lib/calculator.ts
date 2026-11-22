@@ -28,7 +28,7 @@ export function calcArbeitszeit(entry: Pick<DayEntry, 'arbeitsort' | 'shifts'> |
 }
 
 export function shiftPauseSum(shifts: Shift[]): number {
-  return shifts.reduce((sum, s) => sum + (s.pause || 0), 0);
+  return shifts.reduce((sum, s) => sum + (s.beginn && s.ende ? (s.pause || 0) : 0), 0);
 }
 
 export function calcTotals(data: MonthData): MonthTotals {

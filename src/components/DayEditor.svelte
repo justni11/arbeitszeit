@@ -25,8 +25,8 @@
     return `${y}-${m}-${d}`;
   })();
 
-  function emptyShift(): Shift {
-    return { beginn: '', ende: '', arbeitsort: '', pause: DEFAULT_PAUSE };
+  function emptyShift(pause: number = DEFAULT_PAUSE): Shift {
+    return { beginn: '', ende: '', arbeitsort: '', pause };
   }
 
   let dayType = entry?.arbeitsort ?? '';
@@ -53,7 +53,7 @@
   }
 
   function addShift() {
-    shifts = [...shifts, emptyShift()];
+    shifts = [...shifts, emptyShift(0)];
   }
 
   function removeShift(i: number) {

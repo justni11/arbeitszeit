@@ -1,4 +1,4 @@
-import { STORAGE_PREFIX, WORKER_NAME_KEY, RECENT_LOCATIONS_KEY, MAX_RECENT_LOCATIONS, DEFAULT_PAUSE } from './constants';
+import { STORAGE_PREFIX, WORKER_NAME_KEY, RECENT_LOCATIONS_KEY, MAX_RECENT_LOCATIONS } from './constants';
 import type { DayEntry, MonthData } from './types';
 
 function monthKey(year: number, month: number): string {
@@ -12,7 +12,7 @@ function normalizeEntry(raw: any): DayEntry {
   const legacyBeginn = raw?.beginn ?? '';
   const legacyEnde = raw?.ende ?? '';
   const shifts = legacyBeginn || legacyEnde
-    ? [{ beginn: legacyBeginn, ende: legacyEnde, arbeitsort: raw?.arbeitsort ?? '', pause: raw?.pause ?? DEFAULT_PAUSE }]
+    ? [{ beginn: legacyBeginn, ende: legacyEnde, arbeitsort: raw?.arbeitsort ?? '', pause: raw?.pause ?? 0 }]
     : [];
 
   return {

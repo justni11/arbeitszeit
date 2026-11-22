@@ -25,8 +25,8 @@
 <style>
   .totals-row td, .gesamt-row td {
     border: 1px solid #000;
-    padding: 0.5pt 3pt;
-    font-size: 9pt;
+    padding: 2pt 3pt;
+    font-size: 12pt;
   }
 
   .totals-row td {
@@ -37,6 +37,8 @@
   .totals-label { text-align: right; }
 
   .gesamt-row td {
+    font-size: 15pt;
+    padding: 4pt 6pt;
     text-align: right;
     border-top: 2px solid #000;
   }
