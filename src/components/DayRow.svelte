@@ -36,7 +36,7 @@
     </td>
     <td class="p-time">
       {#each shifts as shift}
-        <div class="p-line">{shift.ende}{#if isOvernightShift(shift.beginn, shift.ende)}<sup class="p-next-day">+1</sup>{/if}</div>
+        <div class="p-line">{shift.ende}</div>
       {/each}
     </td>
     <td class="p-ort">
@@ -250,7 +250,6 @@
   .p-datum { min-width: 50pt; }
   .p-tag   { width: 18pt; text-align: center; font-weight: bold; }
   .p-time  { width: 28pt; text-align: center; }
-  .p-next-day { font-size: 5pt; font-weight: bold; }
   .p-ort   { min-width: 200pt; }
   .p-arbeitszeit { width: 18pt; text-align: center; }
   .p-num   { width: 13pt; text-align: center; }

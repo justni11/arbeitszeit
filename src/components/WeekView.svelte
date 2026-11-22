@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createEventDispatcher } from 'svelte';
   import { getWochentag, toDateKey, formatDecimal } from '../lib/dateUtils';
-  import { calcArbeitszeit, calcShiftHours, calcTotals, isOvernightShift } from '../lib/calculator';
+  import { calcArbeitszeit, shiftPauseSum, calcShiftHours, calcTotals, isOvernightShift } from '../lib/calculator';
   import { MONTH_NAMES } from '../lib/constants';
   import type { MonthData } from '../lib/types';
 
@@ -40,7 +40,7 @@
     return days.reduce((sum, d) => {
       const e = data.entries[toDateKey(d)];
       if (!e) return sum;
-      return sum + calcArbeitszeit(e);
+      return sum + Math.max(0, calcArbeitszeit(e) - shiftPauseSum(e.shifts));
     }, 0);
   }
 

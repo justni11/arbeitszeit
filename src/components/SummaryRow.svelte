@@ -17,7 +17,7 @@
   </tr>
   <tr class="gesamt-row">
     <td colspan="10" class="gesamt-label">
-      Gesamt Stunden: <strong>{formatDecimal(totals.gesamtStunden).replace(',', '.')}</strong>
+      Gesamt Stunden (Arbeitszeit − Pause): <strong>{formatDecimal(totals.gesamtStunden).replace(',', '.')}</strong>
     </td>
   </tr>
 </tfoot>

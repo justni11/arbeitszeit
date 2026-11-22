@@ -22,7 +22,7 @@ export function calcArbeitszeit(entry: Pick<DayEntry, 'arbeitsort' | 'shifts'> |
 
   let worked = 0;
   for (const shift of entry.shifts) {
-    worked += calcShiftHours(shift.beginn, shift.ende) - (shift.pause || 0);
+    worked += calcShiftHours(shift.beginn, shift.ende);
   }
   return Math.max(0, Math.round(worked * 100) / 100);
 }
