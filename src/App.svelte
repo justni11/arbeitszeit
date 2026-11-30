@@ -13,6 +13,7 @@
   import MonthView  from './components/MonthView.svelte'; // print only
   import VacationModal from './components/VacationModal.svelte';
   import BackupModal from './components/BackupModal.svelte';
+  import { exportPdf, isIOS } from './lib/pdfExport';
   import type { MonthData } from './lib/types';
 
   type View = 'day' | 'week' | 'month';
@@ -73,6 +74,17 @@
     if (m > 12) { m = 1; y++; } if (m < 1) { m = 12; y--; }
     saveMonth(data); year = y; month = m; data = loadMonth(y, m);
     selectedDate = new Date(y, m - 1, 1);
+  }
+
+  let exporting = false;
+  async function printMonth() {
+    // iOS-Home-Bildschirm-Apps ignorieren window.print() -> PDF über Teilen-Menü
+    if (!isIOS()) { window.print(); return; }
+    if (exporting) return;
+    exporting = true;
+    try { await exportPdf(data, workerName); }
+    catch (err) { alert('PDF konnte nicht erstellt werden: ' + (err as Error).message); }
+    finally { exporting = false; }
   }
 
   function nameBlur() { editingName = false; saveWorkerName(workerName); }
@@ -137,19 +149,19 @@
           placeholder="Name eingeben..." />
       {:else}
         <button class="name-btn" on:click={() => (editingName = true)}>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
           {workerName || 'Name'}
         </button>
       {/if}
       <button class="vacation-btn" title="Urlaub eintragen" on:click={() => (showVacation = true)}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         Urlaub
       </button>
       <button class="icon-btn" title="Daten sichern" on:click={() => (showBackup = true)}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
       </button>
-      <button class="icon-btn" title="Drucken" on:click={() => window.print()}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+      <button class="icon-btn" title="Drucken / PDF" disabled={exporting} on:click={printMonth}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       </button>
     </div>
   </header>
@@ -220,21 +232,20 @@
   .topbar {
     display: flex; align-items: center; justify-content: space-between;
     padding: env(safe-area-inset-top) 1rem 0;
-    height: calc(56px + env(safe-area-inset-top));
-    background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border-bottom: 1px solid var(--glass-border);
-    box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 8px 24px rgba(30,41,59,.06);
+    height: calc(68px + env(safe-area-inset-top));
+    background: #f6f8fc; /* deckend: backdrop-filter machte die Buttons auf iOS verschwommen */
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 10px rgba(30,41,59,.06);
     flex-shrink: 0; gap: 0.5rem;
     position: relative; z-index: 10;
   }
   .tb-left  { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
   .tb-right { display: flex; align-items: center; gap: 0.4rem; min-width: 0; flex: 1; justify-content: flex-end; }
+  .tb-right button { transition: background .15s, color .15s; }
 
   .logo {
-    width: 30px; height: 30px; background: var(--accent);
-    color: #fff; font-weight: 800; font-size: 0.65rem;
+    width: 40px; height: 40px; background: var(--accent);
+    color: #fff; font-weight: 800; font-size: 0.8rem;
     border-radius: 9px; display: flex; align-items: center;
     justify-content: center; letter-spacing: 0.04em; flex-shrink: 0;
     box-shadow: 0 2px 8px rgba(47,111,237,.35);
@@ -242,11 +253,11 @@
 
   .name-btn {
     display: flex; align-items: center; gap: 0.3rem;
-    background: rgba(255,255,255,.5); border: 1px solid var(--glass-border);
-    color: var(--text-secondary); padding: 0.3rem 0.6rem;
-    border-radius: 999px; cursor: pointer; font-size: 0.75rem;
+    background: #fff; border: 1px solid var(--border-strong);
+    color: var(--text-secondary); padding: 0 0.8rem; height: 44px;
+    border-radius: 999px; cursor: pointer; font-size: 0.95rem;
     transition: all 0.15s; min-width: 0; flex-shrink: 1;
-    max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .name-btn:hover { background: #fff; color: var(--text-primary); }
 
@@ -255,13 +266,13 @@
      forces the row to overflow. */
   .name-in {
     background: #fff; border: 1px solid var(--accent); color: var(--text-primary);
-    padding: 0.3rem 0.55rem; border-radius: 999px; font-size: 0.78rem;
-    outline: none; min-width: 0; flex-shrink: 1; max-width: 110px;
+    padding: 0 0.8rem; height: 44px; border-radius: 999px; font-size: 1rem;
+    outline: none; min-width: 0; flex-shrink: 1; max-width: 130px;
   }
 
   .icon-btn {
-    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
-    background: rgba(255,255,255,.5); border: 1px solid var(--glass-border); border-radius: 999px;
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 1px solid var(--border-strong); border-radius: 999px;
     color: var(--text-secondary); cursor: pointer; transition: all 0.15s; flex-shrink: 0;
   }
   .icon-btn:hover { background: #fff; color: var(--text-primary); }
@@ -269,8 +280,8 @@
   .vacation-btn {
     display: flex; align-items: center; gap: 0.35rem;
     background: var(--accent-soft); border: 1px solid var(--accent-soft-border);
-    color: var(--accent-dark); padding: 0.3rem 0.65rem;
-    border-radius: 999px; cursor: pointer; font-size: 0.75rem; font-weight: 600;
+    color: var(--accent-dark); padding: 0 0.9rem; height: 44px;
+    border-radius: 999px; cursor: pointer; font-size: 0.95rem; font-weight: 600;
     transition: all 0.15s; white-space: nowrap; flex-shrink: 0;
   }
   .vacation-btn:hover { background: var(--accent); color: #fff; }
